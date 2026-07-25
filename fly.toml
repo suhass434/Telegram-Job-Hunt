@@ -1,0 +1,27 @@
+app = "jobsift"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[processes]
+  app = "python -m jobsift.main"
+
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1
+
+[mounts]
+  source = "jobsift_data"
+  destination = "/data"
+
+[env]
+  TELEGRAM_SESSION = "/data/jobsift"
+  TELEGRAM_BOT_SESSION = "/data/jobsift_bot"
+  DATABASE_PATH = "/data/jobsift.sqlite3"
+  GEMINI_MODEL = "gemini-2.5-flash"
+  REQUEST_TIMEOUT_SECONDS = "30"
+  MAX_RETRY_ATTEMPTS = "3"
+  RETRY_BASE_DELAY_SECONDS = "2"
+
