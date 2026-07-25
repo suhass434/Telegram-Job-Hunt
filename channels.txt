@@ -1,0 +1,6 @@
+# One Telegram channel per line.
+# Blank lines and lines starting with # are ignored.
+# Both @channel_name and https://t.me/channel_name formats are supported.
+
+@genuinetechjobopportunities
+@jobs_and_internships_updates

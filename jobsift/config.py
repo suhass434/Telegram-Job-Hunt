@@ -9,6 +9,11 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = BASE_DIR.parent
+CHANNELS_FILE = PROJECT_ROOT / "channels.txt"
+
+
+class ConfigError(RuntimeError):
+    """Raised when required runtime configuration is missing or invalid."""
 
 
 @dataclass(frozen=True)
@@ -32,17 +37,39 @@ class Settings:
 def _required(name: str) -> str:
     value = os.getenv(name)
     if not value:
-        raise RuntimeError(f"Missing required environment variable: {name}")
+        raise ConfigError(f"Missing required environment variable: {name}")
     return value
 
 
-def _parse_channels(raw: str | None) -> tuple[str, ...]:
-    if not raw:
-        raise RuntimeError("Missing required environment variable: TELEGRAM_CHANNELS")
-    channels = tuple(channel.strip() for channel in raw.split(",") if channel.strip())
+def _normalize_channel(raw: str) -> str:
+    channel = raw.strip()
+    if channel.startswith("https://t.me/"):
+        channel_name = channel.removeprefix("https://t.me/").strip("/")
+        if channel_name and not channel_name.startswith("+"):
+            return f"@{channel_name}"
+    return channel
+
+
+def _load_channels(path: Path = CHANNELS_FILE) -> tuple[str, ...]:
+    if not path.exists():
+        raise ConfigError(f"Missing channels file: {path}")
+
+    channels: list[str] = []
+    seen: set[str] = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+
+        channel = _normalize_channel(stripped)
+        dedupe_key = channel.lower()
+        if dedupe_key not in seen:
+            channels.append(channel)
+            seen.add(dedupe_key)
+
     if not channels:
-        raise RuntimeError("TELEGRAM_CHANNELS must contain at least one channel")
-    return channels
+        raise ConfigError(f"No Telegram channels found in {path}")
+    return tuple(channels)
 
 
 def _parse_chat_id(raw: str) -> int | str:
@@ -65,7 +92,7 @@ def load_settings(env_file: str | Path | None = None) -> Settings:
         gemini_api_key=_required("GEMINI_API_KEY"),
         bot_token=_required("BOT_TOKEN"),
         chat_id=_parse_chat_id(_required("CHAT_ID")),
-        channels=_parse_channels(os.getenv("TELEGRAM_CHANNELS")),
+        channels=_load_channels(),
         telegram_phone=os.getenv("TELEGRAM_PHONE"),
         database_path=database_path,
         session_name=os.getenv("TELEGRAM_SESSION", "jobsift"),

@@ -59,13 +59,16 @@ You can get your user ID by messaging a Telegram ID helper bot, or by temporaril
 
 ## Channels
 
-Add channels to `.env` as a comma-separated list:
+Add channels to `channels.txt` in the project root, one channel per line:
 
-```env
-TELEGRAM_CHANNELS=@channel_one,@channel_two
+```text
+@channel_one
+https://t.me/channel_two
 ```
 
-The account or bot session must be able to access the channels. Public channel usernames usually work directly. Private channels may require invite links or IDs that Telethon can resolve.
+Blank lines and lines starting with `#` are ignored. Duplicate entries are removed automatically. Public channel usernames and public `https://t.me/...` links are supported.
+
+The account or bot session must be able to access the channels. Public channel usernames usually work directly.
 
 ## Run
 
@@ -124,7 +127,6 @@ fly secrets set TELEGRAM_PHONE="+91your_phone_number"
 fly secrets set BOT_TOKEN="your_bot_token"
 fly secrets set CHAT_ID="your_chat_id"
 fly secrets set GEMINI_API_KEY="your_gemini_api_key"
-fly secrets set TELEGRAM_CHANNELS="@channel_one,@channel_two"
 ```
 
 Deploy:

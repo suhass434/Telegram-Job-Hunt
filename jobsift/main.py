@@ -5,7 +5,7 @@ import logging
 import signal
 
 from .classifier import JobClassifier
-from .config import BASE_DIR, load_settings
+from .config import BASE_DIR, ConfigError, load_settings
 from .database import JobDatabase
 from .telegram_listener import TelegramJobListener
 
@@ -20,7 +20,11 @@ def configure_logging() -> None:
 async def run() -> None:
     configure_logging()
     logger = logging.getLogger(__name__)
-    settings = load_settings()
+    try:
+        settings = load_settings()
+    except ConfigError as exc:
+        logger.error("Configuration error: %s", exc)
+        return
     database = JobDatabase(settings.database_path)
     classifier = JobClassifier(settings, BASE_DIR / "prompts" / "system_prompt.txt")
     listener = TelegramJobListener(settings, database, classifier)
